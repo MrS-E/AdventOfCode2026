@@ -53,6 +53,48 @@ func totalDistance(pattern, program string) (int, error) {
 	return total, nil
 }
 
+func maxRearrangedDistance(pattern, program string) (int, error) {
+	index, err := buildIndex(pattern)
+	if err != nil {
+		return 0, err
+	}
+
+	n := len(pattern)
+	counts := make([]int, n)
+	remaining := 0
+
+	for i := 0; i < len(program); i++ {
+		c := program[i]
+		if c == ' ' || c == '\n' || c == '\r' || c == '\t' {
+			continue
+		}
+		target, ok := index[c]
+		if !ok {
+			return 0, fmt.Errorf("invalid waypoint %q at index %d", c, i)
+		}
+		counts[target]++
+		remaining++
+	}
+
+	cur := 0 // starts at pattern[0]
+	total := 0
+
+	for remaining > 0 {
+		for d := n; d >= 1; d-- {
+			target := (cur + d) % n
+			if counts[target] > 0 {
+				counts[target]--
+				remaining--
+				total += d
+				cur = target
+				break
+			}
+		}
+	}
+
+	return total, nil
+}
+
 func readInput() (string, error) {
 	if len(os.Args) > 1 {
 		data, err := os.ReadFile(os.Args[1])
@@ -105,5 +147,12 @@ func main() {
 		os.Exit(1)
 	}
 
+	maxDist, err := maxRearrangedDistance(pattern, program)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "error calculating rearranged distance: %v\n", err)
+		os.Exit(1)
+	}
+
 	fmt.Println(dist)
+	fmt.Println(maxDist)
 }

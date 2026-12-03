@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-func countSquares(input string) (int, error) {
+func parseGrid(input string) ([]string, error) {
 	rawLines := strings.Split(strings.ReplaceAll(input, "\r\n", "\n"), "\n")
 	var grid []string
 	for _, line := range rawLines {
@@ -21,7 +21,28 @@ func countSquares(input string) (int, error) {
 	}
 
 	if len(grid) == 0 {
-		return 0, fmt.Errorf("empty input")
+		return nil, fmt.Errorf("empty input")
+	}
+
+	cols := len(grid[0])
+	for r, row := range grid {
+		if len(row) != cols {
+			return nil, fmt.Errorf("non-rectangular grid at row %d: expected %d columns, got %d", r, cols, len(row))
+		}
+		for c := 0; c < cols; c++ {
+			if row[c] != '#' && row[c] != '.' {
+				return nil, fmt.Errorf("unexpected character %q at (%d, %d)", row[c], r, c)
+			}
+		}
+	}
+
+	return grid, nil
+}
+
+func countSquares(input string) (int, error) {
+	grid, err := parseGrid(input)
+	if err != nil {
+		return 0, err
 	}
 
 	rows := len(grid)
@@ -29,16 +50,9 @@ func countSquares(input string) (int, error) {
 	treeCols := make([][]int, rows)
 
 	for r, row := range grid {
-		if len(row) != cols {
-			return 0, fmt.Errorf("non-rectangular grid at row %d: expected %d columns, got %d", r, cols, len(row))
-		}
 		for c := 0; c < cols; c++ {
-			switch row[c] {
-			case '#':
+			if row[c] == '#' {
 				treeCols[r] = append(treeCols[r], c)
-			case '.':
-			default:
-				return 0, fmt.Errorf("unexpected character %q at (%d, %d)", row[c], r, c)
 			}
 		}
 	}
@@ -59,6 +73,51 @@ func countSquares(input string) (int, error) {
 	}
 
 	return count, nil
+}
+
+type point struct {
+	r, c int
+}
+
+func countAllSquares(input string) (int, error) {
+	grid, err := parseGrid(input)
+	if err != nil {
+		return 0, err
+	}
+
+	rows := len(grid)
+	cols := len(grid[0])
+	var trees []point
+	for r, row := range grid {
+		for c := 0; c < cols; c++ {
+			if row[c] == '#' {
+				trees = append(trees, point{r, c})
+			}
+		}
+	}
+
+	count := 0
+	for i := 0; i < len(trees); i++ {
+		a := trees[i]
+		for j := 0; j < len(trees); j++ {
+			if i == j {
+				continue
+			}
+			b := trees[j]
+			dr := b.r - a.r
+			dc := b.c - a.c
+
+			cr, cc := b.r-dc, b.c+dr
+			dr2, dc2 := a.r-dc, a.c+dr
+			if cr >= 0 && cr < rows && cc >= 0 && cc < cols &&
+				dr2 >= 0 && dr2 < rows && dc2 >= 0 && dc2 < cols &&
+				grid[cr][cc] == '#' && grid[dr2][dc2] == '#' {
+				count++
+			}
+		}
+	}
+
+	return count / 4, nil
 }
 
 func readInput() (string, error) {
@@ -95,5 +154,12 @@ func main() {
 		os.Exit(1)
 	}
 
+	allCount, err := countAllSquares(raw)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "error counting all squares: %v\n", err)
+		os.Exit(1)
+	}
+
 	fmt.Println(count)
+	fmt.Println(allCount)
 }

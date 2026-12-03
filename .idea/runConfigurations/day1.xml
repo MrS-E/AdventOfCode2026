@@ -1,0 +1,13 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="day1" type="GoApplicationRunConfiguration" factoryName="Go Application">
+    <module name="AdventOfCode2026" />
+    <working_directory value="$PROJECT_DIR$" />
+    <go_parameters value="-tags day1" />
+    <parameters value="day1.txt" />
+    <kind value="PACKAGE" />
+    <package value="adventofcode2026" />
+    <directory value="$PROJECT_DIR$" />
+    <filePath value="$PROJECT_DIR$" />
+    <method v="2" />
+  </configuration>
+</component>

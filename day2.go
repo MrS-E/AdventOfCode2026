@@ -1,3 +1,5 @@
+//go:build day2
+
 package main
 
 import (
